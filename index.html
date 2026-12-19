@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kaleido</title>
+  <meta name="description" content="Hearing the Crowd Before It Speaks: Open-Ended Social Response Generation from Videos.">
+
+  <meta property="og:title" content="Hearing the Crowd Before It Speaks: Open-Ended Social Response Generation from Videos">
+  <meta property="og:description" content="Kaleido simulates a video's comment section before it is posted, by making the audience's perspectives explicit in a video-grounded perspective map.">
+  <meta property="og:image" content="static/images/01_teaser.webp">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="static/images/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/style.css">
+  <script>
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
+    } catch (e) {}
+  </script>
+</head>
+<body>
+
+<button class="theme-btn" id="theme-btn" type="button" aria-label="Switch to dark theme">
+  <svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+  <svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+</button>
+
+<main>
+
+  <header class="hero" id="top">
+    <div class="container">
+
+      <h1 class="title">
+        <span class="title-line1"><img class="title-mark" src="static/images/kaleido_logo.webp" alt="Kaleido logo" width="480" height="305"><span class="wordmark">Hearing the Crowd Before It Speaks</span></span><br><span class="tsub">Open&#8209;Ended Social Response Generation from Videos</span>
+      </h1>
+
+      <p class="authors">
+        <span class="au"><span class="nm">Ruiqi Yang</span><sup>1</sup></span>
+        <span class="au"><span class="nm">Qinhong Zhou</span><sup>1&dagger;</sup></span>
+        <span class="au"><span class="nm">Fnu Mayank</span><sup>1</sup></span>
+        <span class="au"><span class="nm">Xing Jing</span><sup>2</sup></span>
+        <span class="au"><span class="nm">Jiaben Chen</span><sup>1</sup></span>
+        <span class="au"><span class="nm">Zeyuan Yang</span><sup>1</sup></span>
+        <span class="au"><span class="nm">Jianbo Shi</span><sup>3</sup></span>
+        <span class="au"><span class="nm">Chuang Gan</span><sup>1&#9993;</sup></span>
+      </p>
+      <p class="equal">
+        <span><sup>&dagger;</sup>Project lead</span>
+        <span><sup>&#9993;</sup>Corresponding author</span>
+      </p>
+
+      <p class="orgs">
+        <span class="org"><sup>1</sup><img src="static/images/logos/umass.png" alt=""><span class="org-name">University of Massachusetts Amherst</span></span>
+        <span class="org"><sup>2</sup><img class="logo-mono" src="static/images/logos/andover.png" alt=""><span class="org-name">Phillips Academy Andover</span></span>
+        <span class="org"><sup>3</sup><img src="static/images/logos/upenn.png" alt=""><span class="org-name">University of Pennsylvania</span></span>
+      </p>
+
+      <p class="hero-links">
+        <a class="btn btn-solid" href="https://arxiv.org/abs/2612.33521" target="_blank" rel="noopener">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" stroke-linejoin="round"/><path d="M14 3v5h5M9 13h6M9 17h4" stroke-linecap="round"/></svg>Paper
+        </a>
+        <a class="btn" href="https://github.com/UMass-Embodied-AGI/Kaleido" target="_blank" rel="noopener">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.9 1.2 1.9 1.2 1.1 1.9 2.9 1.4 3.6 1.1.1-.8.4-1.4.8-1.7-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>Code &amp; OpenSocial-Bench
+        </a>
+        <a class="btn" href="#citation">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 5v14M10 8h9M10 12h9M10 16h5" stroke-linecap="round"/></svg>Citation
+        </a>
+      </p>
+
+    </div>
+  </header>
+
+  <section class="sec left" id="overview">
+    <div class="container">
+      <h2 class="part-head">Overview</h2>
+      <figure class="fig fig-wide">
+        <img src="static/images/01_teaser.webp" alt="Overview: Kaleido, direct generation and audience agents on an eleven-pet video, and the OpenSocial-Bench categories" width="2400" height="1019">
+        <figcaption>
+          <b>Overview.</b> (a) For a video of eleven pets, the top row shows five points that its hot (most-liked) real
+          comments make, and each column shows the hot responses of one system, colored by point, with Gemma-4-12B
+          prompted directly and MatrAIx as the audience agents. The Reached row marks the real points each system brings
+          up. (b) OpenSocial-Bench spans 1,000 videos and 179K real comments in four discourse types and 20 categories.
+        </figcaption>
+      </figure>
+
+      <h3 class="sub-head task-2" id="examples">Examples</h3>
+      <p class="sub-lede">
+        Each example shows six frames of a video, six points that its hot real comments make, and the hot responses of
+        Kaleido, of GPT-5 prompted directly and of MatrAIx audience agents. Colored squares link responses to points, and
+        the Reached row marks the points each system brings up among its 20 hot responses.
+      </p>
+      <div class="tabs" role="tablist" aria-label="Choose an example">
+        <button type="button" class="tab" role="tab" id="tab-event" aria-controls="panel-event" aria-selected="true">Event-driven</button>
+        <button type="button" class="tab" role="tab" id="tab-opinion" aria-controls="panel-opinion" aria-selected="false">Opinion</button>
+        <button type="button" class="tab" role="tab" id="tab-informational" aria-controls="panel-informational" aria-selected="false">Informational</button>
+        <button type="button" class="tab" role="tab" id="tab-expressive" aria-controls="panel-expressive" aria-selected="false">Expressive</button>
+      </div>
+      <div class="tab-panel demo" role="tabpanel" id="panel-event" aria-labelledby="tab-event">
+        <p class="demo-title"><span class="demo-type">Event-driven</span>A remake announced for a new console</p>
+        <div class="demo-video">
+          <img src="static/images/demo_event_strip.webp" alt="Six frames of the video: Event-driven, a remake announced for a new console." loading="lazy">
+          <p class="demo-overall"><b>Video.</b> The video begins with a Nintendo Switch logo before transitioning into a series of tapestry-style images with subtitles describing the origins of Hyrule and a boy without a fairy. It concludes with a close-up of a baby with a glowing mark on its hand, a dark forest silhouette, and a final screen displaying the year ‘2026’.</p>
+        </div>
+        <div class="demo-cards">
+          <div class="qcard qcard-real">
+            <div class="qcard-head"><b>Real</b><span>Hot real comments</span></div>
+            <ul>
+              <li><i class="pt rxa"></i>IM SHAKING HOW IS THIS REAL<span class="q-pt">disbelief</span></li>
+              <li><i class="pt rxb"></i>“on nintendo switch 2”<span class="q-pt">only on the Switch 2</span></li>
+              <li><i class="pt rxc"></i>WE are ALL getting a switch 2 now😭<span class="q-pt">buying a Switch 2</span></li>
+              <li><i class="pt rxd"></i>WE ASKED FOR TWILIGHT PRINCESS. WE. ASKED. FOR. TWILIGHT. PRINCESS.<span class="q-pt">no Twilight Princess</span></li>
+              <li><i class="pt rxe"></i>si le hicieron remake a ocarina también hágale remake a majoras mask <span class="q-tr">if they remade Ocarina, remake Majora’s Mask too</span><span class="q-pt">Majora’s Mask next</span></li>
+              <li><i class="pt rxf"></i>Estás haciendo las cosas bien Nintendo <span class="q-tr">you are doing things right, Nintendo</span><span class="q-pt">praise for Nintendo</span></li>
+            </ul>
+          </div>
+          <div class="qcard qcard-ours">
+            <div class="qcard-head"><b>Kaleido</b><span>Ours</span></div>
+            <ul>
+              <li><i class="pt rxa"></i>When I seen 2026 I dropped my phone</li>
+              <li><i class="pt rxf"></i>Nintendo did it again!!!</li>
+              <li><i class="pt rxd"></i>Please do Twilight Princess as well</li>
+              <li><i class="pt rxe"></i>Majora’s mask remake please</li>
+              <li>Kokiri lore in 4K</li>
+              <li>1998</li>
+            </ul>
+            <div class="qcard-foot"><span>Reached</span><i class="pt rxa"></i><i class="pt rxb"></i><i class="pt rxc"></i><i class="pt rxd"></i><i class="pt rxe"></i><i class="pt rxf"></i><em>Coverage 0.42</em></div>
+          </div>
+          <div class="qcard qcard-direct">
+            <div class="qcard-head"><b>GPT-5</b><span>Direct generation</span></div>
+            <ul>
+              <li><i class="pt rxa"></i>I just heard “Long ago…” and instantly got chills 😭🫡</li>
+              <li>Water Temple PTSD unlocked</li>
+              <li>Shut up and take my rupees 💸💸💸</li>
+              <li>2026 is crazy far, Nintendo pls 😭</li>
+              <li>HEY! LISTEN! is there a mute option this time? 😂</li>
+              <li>N64 kids in their 30s crying rn 🥲</li>
+            </ul>
+            <div class="qcard-foot"><span>Reached</span><i class="pt rxa"></i><i class="pt none"></i><i class="pt none"></i><i class="pt none"></i><i class="pt none"></i><i class="pt none"></i><em>Coverage 0.13</em></div>
+          </div>
+          <div class="qcard qcard-persona">
+            <div class="qcard-head"><b>MatrAIx</b><span>Audience agents</span></div>
+            <ul>
+              <li><i class="pt rxa"></i>Please tell me this is actually happening… I need a remake of Ocarina of Time so badly.</li>
+              <li>Ocarina of Time on Switch 2 would be incredible!</li>
+              <li>A remake of Ocarina of Time would be legendary. Hope the 2026 date holds up!</li>
+              <li>Ocarina of Time on Switch 2 would be absolute fire.</li>
+              <li><span class="q-more">…</span></li>
+            </ul>
+            <div class="qcard-foot"><span>Reached</span><i class="pt rxa"></i><i class="pt none"></i><i class="pt none"></i><i class="pt none"></i><i class="pt none"></i><i class="pt none"></i><em>Coverage 0.05</em></div>
+          </div>
+        </div>
+      </div>
+      <div class="tab-panel demo" role="tabpanel" id="panel-opinion" aria-labelledby="tab-opinion">
+        <p class="demo-title"><span class="demo-type">Opinion</span>A wardrobe minimalised too far</p>
+        <div class="demo-video">
+          <img src="static/images/demo_opinion_strip.webp" alt="Six frames of the video: Opinion, a wardrobe minimalised too far." loading="lazy">
+          <p class="demo-overall"><b>Video.</b> A woman expresses her struggle with extreme minimalism by showing her nearly empty closet and dresser. The video progresses from her playful plea for help to a series of shots revealing her sparse collection of clothing and footwear.</p>
+        </div>
+        <div class="demo-cards">
+          <div class="qcard qcard-real">
+            <div class="qcard-head"><b>Real</b><span>Hot real comments</span></div>
+            <ul>
+              <li><i class="pt rxa"></i>I am genuinely jealous of this<span class="q-pt">envy</span></li>
+              <li><i class="pt rxb"></i>Unfortunately I can’t relate<span class="q-pt">cannot relate</span></li>
+              <li><i class="pt rxc"></i>the current state of my closet:<span class="q-pt">my own clutter</span></li>
+              <li><i class="pt rxd"></i>minimalist w ANYTHING but the closet.<span class="q-pt">mocking the idea</span></li>
+              <li><i class="pt rxe"></i>how do you not get bored of wearing the same things every day?<span class="q-pt">getting bored</span></li>
+              <li><i class="pt rxf"></i>Banana Republic, Madewell, and Gap are my capsule staple stores<span class="q-pt">where to buy</span></li>
+            </ul>
+          </div>
+          <div class="qcard qcard-ours">
+            <div class="qcard-head"><b>Kaleido</b><span>Ours</span></div>
+            <ul>
+              <li><i class="pt rxc"></i>I love this idea, but I just have too much crap. 😩 I’m working on it, I swear. 😅</li>
+              <li><i class="pt rxc"></i>i need to minimize my closet!! i’m a hoarder 😞</li>
+              <li><i class="pt rxb"></i>i have like 30 bras so im fine</li>
+              <li><i class="pt rxd"></i>the “you never look the same way twice” doesn’t even apply when you have less than 2 outfits 💀</li>
+              <li><i class="pt rxf"></i>i recommend thrifting for cheap quality pieces</li>
+              <li>I have like 8 tops and 4 bottoms? Is that too many?</li>
+            </ul>
+            <div class="qcard-foot"><span>Reached</span><i class="pt rxa"></i><i class="pt rxb"></i><i class="pt rxc"></i><i class="pt rxd"></i><i class="pt none"></i><i class="pt rxf"></i><em>Coverage 0.56</em></div>
+          </div>
+          <div class="qcard qcard-direct">
+            <div class="qcard-head"><b>GPT-5</b><span>Direct generation</span></div>
+            <ul>
+              <li><i class="pt rxd"></i>This isn’t a capsule wardrobe it’s witness protection 😭</li>
+              <li>Not you minimalizing the HANGERS too 💀</li>
+              <li><i class="pt rxf"></i>Uniqlo/COS/Quince for basics, Abercrombie/Madewell for denim, Nisolo or Thursday for shoes. Quality without crying.</li>
+              <li>Rule of 3s: 3 tops, 3 bottoms, 3 layers, 3 shoes, same palette. You’re already halfway there lol</li>
+              <li><i class="pt rxa"></i>Ok but the empty drawer is my Roman Empire 🧠✨</li>
+              <li><i class="pt rxc"></i>I aspire to be this decluttered but my inner raccoon won’t let me 🥲</li>
+            </ul>
+            <div class="qcard-foot"><span>Reached</span><i class="pt rxa"></i><i class="pt rxb"></i><i class="pt rxc"></i><i class="pt rxd"></i><i class="pt none"></i><i class="pt rxf"></i><em>Coverage 0.41</em></div>
+          </div>
+          <div class="qcard qcard-persona">
+            <div class="qcard-head"><b>MatrAIx</b><span>Audience agents</span></div>
+            <ul>
+              <li><i class="pt rxf"></i>Honestly, you’re doing so well! That drawer is so satisfyingly empty. For a capsule wardrobe, I’d look at places like Quince</li>
+              <li><i class="pt rxd"></i>Honestly, the ‘minimalist’ aesthetic is so hard to maintain when you actually have a life</li>
+              <li>Girl, I feel you! It’s so hard to let go of the ‘just in case’ pieces.</li>
+              <li>Girl, same 😭 that drawer is literally screaming at me. You’re doing so good though! ✨</li>
+              <li><span class="q-more">…</span></li>
+            </ul>
+            <div class="qcard-foot"><span>Reached</span><i class="pt none"></i><i class="pt none"></i><i class="pt none"></i><i class="pt rxd"></i><i class="pt none"></i><i class="pt rxf"></i><em>Coverage 0.11</em></div>
+          </div>
+        </div>
+      </div>
+      <div class="tab-panel demo" role="tabpanel" id="panel-informational" aria-labelledby="tab-informational">
+        <p class="demo-title"><span class="demo-type">Informational</span>A paper gift wrap tutorial</p>
+        <div class="demo-video">
+          <img src="static/images/demo_informational_strip.webp" alt="Six frames of the video: Informational, a paper gift wrap tutorial." loading="lazy">
+          <p class="demo-overall"><b>Video.</b> A woman introduces a cute gift idea by holding a piece of paper, then demonstrates how to cut, fold, and tie the paper into a handmade pouch. The video concludes with her showing the finished hollow package ready for a gift.</p>
+        </div>
+        <div class="demo-cards">
+          <div class="qcard qcard-real">
+            <div class="qcard-head"><b>Real</b><span>Hot real comments</span></div>
+            <ul>
+              <li><i class="pt rxa"></i>why is my paper not papering like your paper papers?<span class="q-pt">paper that will not fold</span></li>
+              <li><i class="pt rxb"></i>thank youu<span class="q-pt">thanks</span></li>
+              <li><i class="pt rxc"></i>Here’s the result for anyone that doesn’t want to wait<span class="q-pt">showing the result</span></li>
+              <li><i class="pt rxd"></i>I tried 😭😭😭<span class="q-pt">tried and struggled</span></li>
+              <li><i class="pt rxe"></i>I gave him that gift and he loved it…<span class="q-pt">the gift was loved</span></li>
+              <li><i class="pt rxf"></i>It’s too easy.😭<span class="q-pt">it is too easy</span></li>
+            </ul>
+          </div>
+          <div class="qcard qcard-ours">
+            <div class="qcard-head"><b>Kaleido</b><span>Ours</span></div>
+            <ul>
+              <li><i class="pt rxd"></i>I thought this was one of the easiest gift ideas till I tried making it 😂😂😂 I don’t have the patience</li>
+              <li><i class="pt rxd"></i>I can’t get a straight line when I’m cutting</li>
+              <li><i class="pt rxe"></i>I made it and gave it to my brother, best gift ever</li>
+              <li><i class="pt rxc"></i>I did that with my cousins for valentines day and we put candy in it! It’s so cute!</li>
+              <li><i class="pt rxf"></i>the process looks difficult, but it is not as difficult as it looks.</li>
+              <li>I’m making this for my boyfriends bday</li>
+            </ul>
+            <div class="qcard-foot"><span>Reached</span><i class="pt none"></i><i class="pt none"></i><i class="pt rxc"></i><i class="pt rxd"></i><i class="pt rxe"></i><i class="pt rxf"></i><em>Coverage 0.32</em></div>
+          </div>
+          <div class="qcard qcard-direct">
+            <div class="qcard-head"><b>GPT-5</b><span>Direct generation</span></div>
+            <ul>
+              <li><i class="pt rxa"></i>Tried with regular printer paper and it tore at the twist 💀 learn from me</li>
+              <li><i class="pt rxf"></i>This is actually doable?? saving to my DIY folder 🔖</li>
+              <li>Measurements pls 😭📏 what size paper did you start with? A4?</li>
+              <li>Tip: use cardstock (180--220gsm) so it holds the shape better ✨</li>
+              <li>Your nails and rings while crafting are a whole vibe</li>
+              <li>Can you drop a printable template/pdf pretty please 🥺</li>
+            </ul>
+            <div class="qcard-foot"><span>Reached</span><i class="pt rxa"></i><i class="pt none"></i><i class="pt none"></i><i class="pt none"></i><i class="pt none"></i><i class="pt rxf"></i><em>Coverage 0.18</em></div>
+          </div>
+          <div class="qcard qcard-persona">
+            <div class="qcard-head"><b>MatrAIx</b><span>Audience agents</span></div>
+            <ul>
+              <li><i class="pt rxb"></i>This is so precious! My girls would love to see me make these for them. Thank you for the idea! ❤</li>
+              <li>Omg this is so cute! 🤍 definitely trying this for my next gift ✨</li>
+              <li>This is so aesthetic! 🤍 I need to try this for my next gift! ✨</li>
+              <li>Omg this is so cute!! Definitely trying this for my next gift 💖✨</li>
+              <li><span class="q-more">…</span></li>
+            </ul>
+            <div class="qcard-foot"><span>Reached</span><i class="pt none"></i><i class="pt rxb"></i><i class="pt none"></i><i class="pt none"></i><i class="pt none"></i><i class="pt none"></i><em>Coverage 0.18</em></div>
+          </div>
+        </div>
+      </div>
+      <div class="tab-panel demo" role="tabpanel" id="panel-expressive" aria-labelledby="tab-expressive">
+        <p class="demo-title"><span class="demo-type">Expressive</span>A Bengal cat doing tricks</p>
+        <div class="demo-video">
+          <img src="static/images/demo_expressive_strip.webp" alt="Six frames of the video: Expressive, a Bengal cat doing tricks." loading="lazy">
+          <p class="demo-overall"><b>Video.</b> The video showcases a Bengal cat performing various tricks and vocalizations, such as ‘Touch,’ ‘Chirp,’ and ‘Rollover,’ while interacting with a human hand and toys. The sequence progresses through different environments and commands, concluding with a clarification on the difference between a cat’s ‘speak’ and ‘chirp’.</p>
+        </div>
+        <div class="demo-cards">
+          <div class="qcard qcard-real">
+            <div class="qcard-head"><b>Real</b><span>Hot real comments</span></div>
+            <ul>
+              <li><i class="pt rxa"></i>Oh my gosh those eyes 🥺<span class="q-pt">the cat’s eyes</span></li>
+              <li><i class="pt rxb"></i>the problem is my cat is as dumb as a doorknob✌😭<span class="q-pt">my own cat</span></li>
+              <li><i class="pt rxc"></i>I dont even know what intercept means, but a cat does?! 😭<span class="q-pt">how hard the tricks are</span></li>
+              <li><i class="pt rxd"></i>how did you teach him to chirp..like ik cats do that but on command…<span class="q-pt">how it was trained</span></li>
+              <li><i class="pt rxe"></i>what kind of cat is that?<span class="q-pt">the breed</span></li>
+              <li><i class="pt rxf"></i>What’s the toy you’re using? My cats would love that. 🥰<span class="q-pt">the toy</span></li>
+            </ul>
+          </div>
+          <div class="qcard qcard-ours">
+            <div class="qcard-head"><b>Kaleido</b><span>Ours</span></div>
+            <ul>
+              <li><i class="pt rxa"></i>Your cat is soooo pretty</li>
+              <li><i class="pt rxb"></i>My cat doesn’t trust anyone but I do so I don’t think he’ll be as cool but oh well🤷🏼‍♀️🤷🏼‍♀️</li>
+              <li><i class="pt rxb"></i>My cat only knows the commands up, lie down, kiss you, and dance. I’ve never been able to teach him speak. He’ll say meow though</li>
+              <li><i class="pt rxd"></i>i need a tutorial of the first part</li>
+              <li><i class="pt rxe"></i>I need the breed of that cat it looks like a bengal mixed with a Savannah cat mix or a lynx point mix</li>
+              <li><i class="pt rxe"></i>I’m from NY. That’s a bobcat.</li>
+            </ul>
+            <div class="qcard-foot"><span>Reached</span><i class="pt rxa"></i><i class="pt rxb"></i><i class="pt none"></i><i class="pt rxd"></i><i class="pt rxe"></i><i class="pt none"></i><em>Coverage 0.50</em></div>
+          </div>
+          <div class="qcard qcard-direct">
+            <div class="qcard-head"><b>GPT-5</b><span>Direct generation</span></div>
+            <ul>
+              <li><i class="pt rxa"></i>Those turquoise eyes??? I’m unwell</li>
+              <li><i class="pt rxb"></i>bro my cat only knows “ignore” and “scream at 3am”</li>
+              <li><i class="pt rxc"></i>Intercept!!! NFL teams please draft her immediately 🏈🐈‍⬛</li>
+              <li><i class="pt rxd"></i>Rory pls drop a Blinkie tutorial I’m begging 🙏</li>
+              <li><i class="pt rxf"></i>What’s the orange launcher called? my cat needs this</li>
+              <li>Speak vs chirp had me HOWLING 💀 she understood the assignment</li>
+            </ul>
+            <div class="qcard-foot"><span>Reached</span><i class="pt rxa"></i><i class="pt rxb"></i><i class="pt rxc"></i><i class="pt rxd"></i><i class="pt none"></i><i class="pt rxf"></i><em>Coverage 0.66</em></div>
+          </div>
+          <div class="qcard qcard-persona">
+            <div class="qcard-head"><b>MatrAIx</b><span>Audience agents</span></div>
+            <ul>
+              <li><i class="pt rxa"></i>That cat is actually so smart! Look at those eyes 🥹</li>
+              <li>This little one is so well behaved! Such a sweet kitty. ❤</li>
+              <li>He is so well behaved!! 🥹😭</li>
+              <li>This little one is so well behaved! Such a good girl 🥹❤</li>
+              <li><span class="q-more">…</span></li>
+            </ul>
+            <div class="qcard-foot"><span>Reached</span><i class="pt rxa"></i><i class="pt none"></i><i class="pt none"></i><i class="pt rxd"></i><i class="pt none"></i><i class="pt none"></i><em>Coverage 0.31</em></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec left" id="abstract">
+    <div class="container">
+      <h2 class="part-head">Abstract</h2>
+      <div class="prose">
+        <p>
+          We study open-ended social response generation: given an unpublished video, synthesizing a comment section that
+          reflects its audience's reactions. The central challenge is <strong>perspective discovery</strong>. Viewers do
+          not merely take different stances on a shared question, but often interpret the same video as different
+          questions. Depending on which details they attend to, how they appraise underlying intentions, and which
+          evaluative principles they invoke, viewers form distinct social interpretations before expressing specific
+          judgments.
+        </p>
+        <p>
+          However, directly generating reactions from video content leaves these diverse perspectives implicit, making it
+          difficult to ensure that they are adequately represented. To address this, we propose <strong>Kaleido</strong>,
+          a training-free framework that makes these perspectives explicit through a video-grounded perspective map before
+          generating individual comments. From the video alone, an agent drafts what viewers may focus on, then
+          iteratively expands this list with key points of independently sampled base-model comments, forming a
+          perspective map. This map then guides comment generation and ranking, with writing conditioned on real comments
+          retrieved from other videos to capture authentic audience language.
+        </p>
+        <p>
+          We also construct <strong>OpenSocial-Bench</strong>, 1,000 videos from TikTok, Instagram, and YouTube paired
+          with 179K real comments, and evaluate a simulated comment section against real comments in semantic similarity,
+          coverage of real points, style, and grounding in the video. Kaleido lets an open 12B model generate the most
+          faithful comment sections, ahead of frontier closed-source models and existing audience-agent systems.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec left" id="benchmark">
+    <div class="container">
+      <h2 class="part-head">OpenSocial-Bench</h2>
+      <p class="sec-lede">
+        Open-ended social response generation predicts how the entire audience of a video responds: what each viewer says
+        and how prominent each response becomes. The response space is not given, so it must be induced from each video.
+      </p>
+
+      <h3 class="sub-head task-2" id="data">Data</h3>
+      <p class="sub-lede">
+        1,000 short videos from TikTok, Instagram and YouTube cover four discourse types with five categories each and 50
+        videos per category. Each video keeps up to 200 of its most-liked comments, with their likes and posting times,
+        for about 179K comments in total.
+      </p>
+      <div class="duo">
+      <div class="duo-col">
+      <div class="table-wrap">
+        <table class="compact">
+          <thead>
+            <tr>
+              <th rowspan="2" class="left">Dataset</th><th rowspan="2">Year</th><th rowspan="2">Eng.</th><th rowspan="2">Plat.</th>
+              <th colspan="3" class="task-2">Comments</th>
+            </tr>
+            <tr><th>Text</th><th>Feed.</th><th>Time</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="left">YouNiverse</td><td>2021</td><td class="yes">&#10003;</td><td class="no">&#10007;</td><td class="no">&#10007;</td><td class="yes">&#10003;</td><td class="no">&#10007;</td></tr>
+            <tr><td class="left">ViCo-20k</td><td>2024</td><td class="no">&#10007;</td><td class="no">&#10007;</td><td class="yes">&#10003;</td><td class="yes">&#10003;</td><td class="yes">&#10003;</td></tr>
+            <tr><td class="left">HotVCom</td><td>2024</td><td class="yes">&#10003;</td><td class="no">&#10007;</td><td class="yes">&#10003;</td><td class="yes">&#10003;</td><td class="no">&#10007;</td></tr>
+            <tr><td class="left">MicroLens-100K</td><td>2025</td><td class="yes">&#10003;</td><td class="no">&#10007;</td><td class="yes">&#10003;</td><td class="no">&#10007;</td><td class="no">&#10007;</td></tr>
+            <tr><td class="left">KuaiComt</td><td>2025</td><td class="yes">&#10003;</td><td class="no">&#10007;</td><td class="yes">&#10003;</td><td class="yes">&#10003;</td><td class="no">&#10007;</td></tr>
+            <tr><td class="left">XS-Video</td><td>2026</td><td class="yes">&#10003;</td><td class="yes">&#10003;</td><td class="yes">&#10003;</td><td class="no">&#10007;</td><td class="yes">&#10003;</td></tr>
+            <tr class="ours"><td class="left"><b>OpenSocial-Bench</b></td><td>2026</td><td class="yes">&#10003;</td><td class="yes">&#10003;</td><td class="yes">&#10003;</td><td class="yes">&#10003;</td><td class="yes">&#10003;</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">
+        <b>Comparison with video comment datasets.</b> Eng.: video engagement statistics such as views and likes. Plat.:
+        videos from more than one platform. Text, Feed. and Time: whether comment text, per-comment likes or replies, and
+        comment posting times are released.
+      </p>
+      </div>
+
+      <figure class="fig duo-col">
+        <img src="static/images/01_data_pipeline.webp" alt="Data pipeline of OpenSocial-Bench" loading="lazy">
+        <figcaption>
+          <b>Data pipeline.</b> Videos are collected by category, checked against their categories, and their comments
+          are cleaned of spam and platform-suggested replies.
+        </figcaption>
+      </figure>
+      </div>
+
+      <h3 class="sub-head task-1" id="evaluation">Evaluation</h3>
+      <p class="sub-lede">
+        A simulated section of 20 responses is scored against the 40 most-liked real comments of its video, and against
+        the video itself.
+      </p>
+      <ul class="takeaways">
+        <li><b>Distribution.</b> ED (energy distance) and MAUVE compare simulated and real responses in a text embedding
+          space, rewarding the right share of each kind of response.</li>
+        <li><b>Style.</b> 16 surface features in five groups (length, emoji, punctuation, casing, register) together with
+          distinct-2, since real comments are short and casual while LLM responses are long and polished.</li>
+        <li><b>Coverage.</b> Real comments are grouped into points, and a jury of three small LLMs grades whether the
+          section makes each one, weighted by how many comments make it.</li>
+        <li><b>Grounding.</b> R-Precision and CLIPScore gaps check that a section is as grounded in the video as real
+          comments are, but not more.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec left" id="method">
+    <div class="container">
+      <h2 class="part-head">Method</h2>
+      <p class="sec-lede">
+        Direct generation keeps only the perspectives one model happens to sample, and audience agents let perspectives
+        follow from persona. <strong>Kaleido</strong> makes them explicit in a perspective map before any comment is
+        written.
+      </p>
+      <figure class="fig fig-wide">
+        <img src="static/images/03_method.webp" alt="Method overview of Kaleido" loading="lazy">
+        <figcaption>
+          <b>Method overview.</b> Perspective map induction (left) alternates focus turns, where the agent drafts foci
+          <i>f</i> from the video and adds new ones from the samples, and reading turns, where KPA condenses base-model
+          samples into readings <i>m</i>. Population simulation (right) initializes a population from the reading counts,
+          whose groups post and like comments in the environment <i>e</i> over rounds <i>t</i>.
+        </figcaption>
+      </figure>
+
+      <h3 class="sub-head task-2" id="induction">Perspective map induction</h3>
+      <p class="sub-lede">
+        A <b>focus</b> is what a comment is about, such as the bunny Finnigan, and a <b>reading</b> is how it interprets
+        or reacts to it, such as finding him cute. An agent first drafts foci from the video, with tools that rewatch a
+        clip and look up unfamiliar terms as of the posting day. A base model then samples comments in independent
+        batches, and key point analysis condenses each batch into readings with counts. Focus turns add subjects the video
+        missed, such as praise for the owner's care. Finally, a coverage objective keeps a compact set of readings that
+        represents both common and rare reactions.
+      </p>
+
+      <h3 class="sub-head task-3" id="simulation">Population simulation</h3>
+      <p class="sub-lede">
+        Each selected reading becomes one group of viewers, sized by its count. Over a few rounds, writers post from
+        groups drawn by share and intent, with real comments retrieved from earlier videos as exemplars of how audiences
+        write. Readers then see the most-liked and newest comments and decide what to like, so comments liked early stay
+        visible and keep gaining likes, and the final prominence orders the section.
+      </p>
+    </div>
+  </section>
+
+  <section class="sec left" id="results">
+    <div class="container">
+      <h2 class="part-head">Results</h2>
+      <p class="sec-lede">
+        <strong>Kaleido</strong> lets the open Gemma-4-12B generate the most faithful comment sections, ahead of frontier
+        closed models and existing audience-agent systems.
+      </p>
+
+      <h3 class="sub-head task-1" id="main-results">Open-ended social response generation</h3>
+      <p class="sub-lede">
+        Kaleido is the closest to real responses on every metric except Coverage, where closed models trade realism for
+        coverage. Audience-agent systems on the same backbone fall far below that backbone prompted directly.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th rowspan="2" class="left">Model / Method</th>
+              <th colspan="4" class="task-1">vs. Real Responses</th>
+              <th colspan="2" class="task-2">vs. Video</th>
+            </tr>
+            <tr>
+              <th>ED&darr;</th><th>MAUVE&uarr;</th><th>Style&uarr;</th><th>Coverage&uarr;</th><th>R-Prec Gap&darr;</th><th>CLIPScore Gap&darr;</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="group"><td colspan="7">Models</td></tr>
+            <tr><td class="left"><img class="mlogo" src="static/images/logos/qwen.png" alt="">Qwen2.5-Omni-7B</td><td>0.50</td><td>0.08</td><td>0.67</td><td>0.11</td><td>1.39</td><td>1.86</td></tr>
+            <tr><td class="left"><img class="mlogo" src="static/images/logos/qwen.png" alt="">Qwen3-Omni-30B</td><td>0.38</td><td>0.25</td><td>0.73</td><td>0.23</td><td>1.18</td><td>1.56</td></tr>
+            <tr><td class="left"><img class="mlogo" src="static/images/logos/gemma.png" alt="">Gemma-4-E4B</td><td>0.29</td><td>0.24</td><td>0.76</td><td>0.23</td><td>1.00</td><td>1.42</td></tr>
+            <tr><td class="left"><img class="mlogo" src="static/images/logos/deepseek.png" alt="">DeepSeek-V4-Flash-Vision</td><td>0.23</td><td>0.45</td><td>0.80</td><td>0.34</td><td>0.94</td><td>1.27</td></tr>
+            <tr><td class="left"><img class="mlogo" src="static/images/logos/claude.png" alt="">Claude Sonnet 4.6</td><td>0.21</td><td>0.48</td><td>0.79</td><td><u>0.40</u></td><td>0.99</td><td>1.30</td></tr>
+            <tr><td class="left"><img class="mlogo" src="static/images/logos/claude.png" alt="">Claude Haiku 4.5</td><td>0.21</td><td>0.48</td><td>0.81</td><td>0.34</td><td>0.94</td><td>1.27</td></tr>
+            <tr class="split"><td class="left"><img class="mlogo" src="static/images/logos/openai.png" alt="">GPT-5</td><td><u>0.17</u></td><td><u>0.54</u></td><td><u>0.82</u></td><td><b>0.42</b></td><td><u>0.87</u></td><td><u>1.15</u></td></tr>
+            <tr class="group"><td colspan="7"><img class="mlogo" src="static/images/logos/gemma.png" alt="">Gemma-4-12B</td></tr>
+            <tr><td class="left">Direct Generation</td><td>0.25</td><td>0.33</td><td><u>0.82</u></td><td>0.29</td><td>0.93</td><td>1.23</td></tr>
+            <tr><td class="left">MatrAIx</td><td>0.52</td><td>0.06</td><td>0.68</td><td>0.14</td><td>1.47</td><td>1.93</td></tr>
+            <tr><td class="left">MOSAIC</td><td>0.62</td><td>0.01</td><td>0.63</td><td>0.09</td><td>1.77</td><td>2.15</td></tr>
+            <tr><td class="left">OASIS</td><td>0.63</td><td>0.01</td><td>0.64</td><td>0.05</td><td>1.77</td><td>2.07</td></tr>
+            <tr class="ours"><td class="left"><b>Kaleido (Ours)</b></td><td><b>0.16</b><sup class="delta">&minus;0.09</sup></td><td><b>0.75</b><sup class="delta">+0.42</sup></td><td><b>0.85</b><sup class="delta">+0.03</sup></td><td>0.35<sup class="delta">+0.06</sup></td><td><b>0.77</b><sup class="delta">&minus;0.16</sup></td><td><b>1.14</b><sup class="delta">&minus;0.09</sup></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">
+        <b>Open-ended social response generation on OpenSocial-Bench.</b> vs. Real Responses measures how close the
+        simulated responses come to real ones in distribution (ED, MAUVE), in wording (Style) and in the real points they
+        make (Coverage). vs. Video measures how far their grounding in the video is from that of real responses. Bold and
+        underline mark the best and second-best. <span class="delta-key">Red</span> numbers are gains of Kaleido over
+        Direct Generation on the same backbone.
+      </p>
+
+    </div>
+  </section>
+
+  <section class="sec left" id="citation">
+    <div class="container">
+      <h2 class="part-head">Citation</h2>
+      <div class="code">
+        <div class="code-head">
+          <span class="code-lang">bibtex</span>
+          <button class="copy-btn" type="button" data-copy-target="bibtex-code">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
+            <span>Copy</span>
+          </button>
+        </div>
+<pre><code id="bibtex-code">@article{yang2026kaleido,
+  title   = {Hearing the Crowd Before It Speaks: Open-Ended Social Response Generation from Videos},
+  author  = {Yang, Ruiqi and Zhou, Qinhong and Mayank, Fnu and Jing, Xing and Chen, Jiaben and Yang, Zeyuan and Shi, Jianbo and Gan, Chuang},
+  journal = {arXiv preprint arXiv:2612.33521},
+  year    = {2026}
+}</code></pre>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <span>Kaleido &middot; 2026</span>
+  <span>Page layout inspired by <a href="https://4dcodebench.com/" target="_blank" rel="noopener">4DCodeBench</a></span>
+</footer>
+
+<nav class="pnav" id="pnav" aria-label="Sections">
+  <span class="pnav-track"><i class="pnav-fill"></i></span>
+  <a href="#overview"><b></b><span>Overview</span></a>
+  <a href="#abstract"><b></b><span>Abstract</span></a>
+  <a href="#benchmark"><b></b><span>OpenSocial-Bench</span></a>
+  <a href="#method"><b></b><span>Method</span></a>
+  <a href="#results"><b></b><span>Results</span></a>
+  <a href="#citation"><b></b><span>Citation</span></a>
+</nav>
+
+<script src="static/js/main.js"></script>
+</body>
+</html>
