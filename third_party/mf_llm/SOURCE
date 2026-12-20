@@ -1,0 +1,5 @@
+MF-LLM (arXiv 2504.21582, NeurIPS 2025): Miracle1207/Mean-Field-LLM @ d23df015533091fedff94c7a4520da42b4129aa6, part of mf_llm/.
+Kept: mean_field_utils/ and requirements.txt (unchanged), evaluate/evaluate_gpt_batch.py (changed: reads our run layout, see its docstring),
+evaluate/metrics.py (added: the paper's metrics). The simulation scripts (scripts/run_mf_batch.py) are not included.
+Upstream: https://github.com/Miracle1207/Mean-Field-LLM
+Used by tasks/mfllm_weibo: build_state (output format), evaluate_gpt_batch.py (gpt-4o-mini labels), metrics.py.

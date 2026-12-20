@@ -1,0 +1,5 @@
+PluralEval / WildSCOPE (ACL 2026, 2026.acl-long.1957): the ACL26-PluralEval repository @ 1aff5c2, the files below unchanged.
+Kept: 3_evaluation/sycophancy_detection (precompute_cluster_classifications, sycophancy_experiment_with_precomputed) and the READMEs; the
+opinion generation, clustering and other evaluation scripts are not included.
+Upstream: https://github.com/GaganVM/ACL26-PluralEval
+Used by tasks/wildscope/ws_run.py.

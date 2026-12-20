@@ -1,0 +1,12 @@
+# client environment (Python 3.12); the servers run in a vLLM 0.30.0 environment (pip install vllm==0.30.0; CUDA 12.8+ for B200)
+torch>=2.13
+transformers>=5.15
+openai>=3.3
+numpy>=2.3
+scipy>=1.17
+pandas>=2.2
+scikit-learn
+faiss-cpu
+mauve-text==0.4.0
+av>=18
+pillow
